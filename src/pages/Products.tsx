@@ -74,7 +74,7 @@ export default function Products({
       <div className="products-topbar">
         <div>
           <h2>All Products</h2>
-          <p>Showing 1-12 of {products.length} products</p>
+          <p>Showing {products.length} products</p>
         </div>
 
         <div className="products-toolbar">

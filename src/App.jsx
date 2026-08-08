@@ -133,7 +133,7 @@ function Home({
         <div className="products-topbar">
           <div>
             <h2>All Products</h2>
-            <p>Showing 1-12 of 120 products</p>
+            <p>Showing {products.length} products</p>
           </div>
 
           <div className="products-toolbar">
@@ -249,7 +249,7 @@ function App() {
         selectedCategories.includes(product.category)
       return matchesSearch && matchesCategory
     })
-  }, [searchTerm, selectedCategories])
+  }, [products, searchTerm, selectedCategories])
 
   const handleSearchChange = (value) => {
     setSearchTerm(value)
