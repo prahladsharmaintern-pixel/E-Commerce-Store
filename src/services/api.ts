@@ -1,3 +1,10 @@
+import wirelessHeadphoneImg from '../assets/product/wireless headphone.webp'
+import smartWatchImg from '../assets/product/smart Watch.webp'
+import accessoriesImg from '../assets/Accessories.png'
+import shoesImg from '../assets/shoes.png'
+import clothingImg from '../assets/clothing.png'
+import beautyImg from '../assets/Beauty.png'
+
 export async function fetchProducts() {
   const products = [
     {
@@ -6,7 +13,7 @@ export async function fetchProducts() {
       slug: 'wireless-headphones',
       price: '$59.99',
       rating: '126',
-      image: '/src/assets/product/wireless headphone.webp',
+      image: wirelessHeadphoneImg,
       featured: false,
     },
     {
@@ -15,7 +22,7 @@ export async function fetchProducts() {
       slug: 'smart-watch',
       price: '$129.99',
       rating: '99',
-      image: '/src/assets/product/smart Watch.webp',
+      image: smartWatchImg,
       featured: true,
     },
     {
@@ -24,7 +31,7 @@ export async function fetchProducts() {
       slug: 'minimalist-backpack',
       price: '$48.99',
       rating: '64',
-      image: '/src/assets/Accessories.png',
+      image: accessoriesImg,
       featured: false,
     },
     {
@@ -33,7 +40,7 @@ export async function fetchProducts() {
       slug: 'nike-air-max',
       price: '$89.99',
       rating: '107',
-      image: '/src/assets/shoes.png',
+      image: shoesImg,
       featured: false,
     },
     {
@@ -42,7 +49,7 @@ export async function fetchProducts() {
       slug: 'denim-jacket',
       price: '$68.99',
       rating: '76',
-      image: '/src/assets/clothing.png',
+      image: clothingImg,
       featured: false,
     },
     {
@@ -51,7 +58,7 @@ export async function fetchProducts() {
       slug: 'sunglasses',
       price: '$29.99',
       rating: '54',
-      image: '/src/assets/Beauty.png',
+      image: beautyImg,
       featured: false,
     },
   ]
@@ -60,4 +67,5 @@ export async function fetchProducts() {
     window.setTimeout(() => resolve(products), 500)
   })
 }
+
 
