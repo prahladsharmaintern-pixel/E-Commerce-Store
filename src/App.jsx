@@ -1,4 +1,4 @@
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route, Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar/Navbar';
 import ProductDetails from './pages/ProductDetails';
@@ -224,20 +224,20 @@ export default function App() {
           <div className="footer-col">
             <h4>Quick Links</h4>
             <ul>
-              <li><a href="/">Home</a></li>
-              <li><a href="/products">All Products</a></li>
-              <li><a href="/cart">Cart</a></li>
-              <li><a href="/wishlist">Wishlist</a></li>
+              <li><Link to="/">Home</Link></li>
+              <li><Link to="/products">All Products</Link></li>
+              <li><Link to="/cart">Cart</Link></li>
+              <li><Link to="/wishlist">Wishlist</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
             <h4>Categories</h4>
             <ul>
-              <li><a href="/products?category=Electronics">Electronics</a></li>
-              <li><a href="/products?category=Clothing">Clothing</a></li>
-              <li><a href="/products?category=Shoes">Shoes</a></li>
-              <li><a href="/products?category=Accessories">Accessories</a></li>
+              <li><Link to="/products?category=Electronics">Electronics</Link></li>
+              <li><Link to="/products?category=Clothing">Clothing</Link></li>
+              <li><Link to="/products?category=Shoes">Shoes</Link></li>
+              <li><Link to="/products?category=Accessories">Accessories</Link></li>
             </ul>
           </div>
 
