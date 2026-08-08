@@ -1,5 +1,6 @@
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import Navbar from './components/Navbar/Navbar';
 import ProductDetails from './pages/ProductDetails';
 import Products from './pages/Products';
@@ -241,6 +242,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <Analytics />
     </>
   );
 }
