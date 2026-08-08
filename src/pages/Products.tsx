@@ -48,10 +48,6 @@ export default function Products({
     'Home & Living',
   ]
 
-  if (isLoading) {
-    return <Loader message="Loading products" detail="Please wait while we fetch your items." />
-  }
-
   if (errorMessage) {
     return (
       <div className="page-loader">
@@ -128,7 +124,9 @@ export default function Products({
         </aside>
 
         <div className="products-grid-panel">
-          {products.length > 0 ? (
+          {isLoading ? (
+            <Loader message="Loading products" detail="Please wait while we fetch your items." />
+          ) : products.length > 0 ? (
             products.map((product) => (
               <ProductCard
                 key={product.name}
