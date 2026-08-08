@@ -1,332 +1,128 @@
-import { Routes, Route, useNavigate } from 'react-router-dom'
-import { useEffect, useMemo, useState } from 'react'
-import Navbar from './components/Navbar/Navbar'
-import ProductCard from './components/ProductCard/ProductCard'
-import ProductDetails from './pages/ProductDetails'
-import Products from './pages/Products'
-import ShoppingCart from './pages/Cart'
-import Wishlist from './pages/Wishlist'
-import Loader from './components/Loader/Loader'
-import { fetchProducts } from './services/api'
-import './App.css'
-import heroImg from './assets/heroImage.png'
-import electronicsImg from './assets/Electronics.png'
-import clothingImg from './assets/clothing.png'
-import accessoriesImg from './assets/Accessories.png'
-import homeLivingImg from './assets/Home & Living.png'
-import beautyImg from './assets/Beauty.png'
-import shoesImg from './assets/shoes.png'
-import headphoneImg from './assets/product/wireless headphone.webp'
-import watchImg from './assets/product/smart Watch.webp'
+import { Routes, Route, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import Navbar from './components/Navbar/Navbar';
+import ProductDetails from './pages/ProductDetails';
+import Products from './pages/Products';
+import ShoppingCart from './pages/Cart';
+import Wishlist from './pages/Wishlist';
+import Home from './pages/Home';
+import { fetchProducts } from './services/api';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { useDebounce } from './hooks/useDebounce';
+import './App.css';
 
-const categories = [
-  { name: 'Electronics', image: electronicsImg },
-  { name: 'Clothing', image: clothingImg },
-  { name: 'Shoes', image: shoesImg },
-  { name: 'Accessories', image: accessoriesImg },
-  { name: 'Home & Living', image: homeLivingImg },
-  { name: 'Beauty', image: beautyImg },
-]
+export default function App() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
-const ratings = ['5 up', '4 up', '3 up', '2 up']
+  const [cartItems, setCartItems] = useLocalStorage('shophub_cart_items', []);
+  const [wishlistItems, setWishlistItems] = useLocalStorage('shophub_wishlist_items', []);
 
-function ProductRating() {
-  return (
-    <div className="rating-row" aria-hidden="true">
-      <span className="star full">★</span>
-      <span className="star full">★</span>
-      <span className="star full">★</span>
-      <span className="star full">★</span>
-      <span className="star empty">★</span>
-    </div>
-  )
-}
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
 
-function Home({
-  products,
-  onAddToCart,
-  onAddToWishlist,
-  wishlistItems,
-  selectedCategories,
-  onToggleCategory,
-  isLoading,
-  errorMessage,
-  onRetry,
-}) {
-  const filterCategories = [
-    'Electronics',
-    'Clothing',
-    'Shoes',
-    'Accessories',
-    'Home & Living',
-  ]
-
-  if (errorMessage) {
-    return (
-      <div className="page-loader">
-        <div className="status-card error">
-          <div className="status-icon" aria-hidden="true">⚠️</div>
-          <h2>Unable to load products</h2>
-          <p>{errorMessage}</p>
-          <button className="status-button" type="button" onClick={onRetry}>
-            Retry
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      <section className="hero-panel">
-        <div className="hero-copy">
-          <p className="hero-kicker">NEW ARRIVALS</p>
-          <h1>Discover Amazing Products</h1>
-          <p className="hero-text">
-            Find the best products at unbeatable prices. Quality you can trust,
-            style you&apos;ll love.
-          </p>
-
-          <div className="hero-actions">
-            <a className="hero-btn" href="#products">
-              Shop Now
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </div>
-
-        <div className="hero-visual" aria-hidden="true">
-          <div className="visual-orb visual-orb-one" />
-          <div className="visual-orb visual-orb-two" />
-          <div className="visual-card visual-card-back" />
-          <div className="visual-card visual-card-front">
-            <img src={heroImg} alt="" />
-          </div>
-        </div>
-      </section>
-
-      <section className="categories-section" id="categories">
-        <div className="categories-header">
-          <h2>Shop by Category</h2>
-          <a href="#categories">View all</a>
-        </div>
-
-        <div className="categories-grid">
-          {categories.map((category) => (
-            <article className="category-card" key={category.name}>
-              <div className="category-image">
-                <img src={category.image} alt={category.name} />
-              </div>
-              <h3>{category.name}</h3>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="products-section" id="products">
-        <div className="products-breadcrumb">Home / Products</div>
-
-        <div className="products-topbar">
-          <div>
-            <h2>All Products</h2>
-            <p>Showing {products.length} products</p>
-          </div>
-
-          <div className="products-toolbar">
-            <button className="toolbar-select" type="button">
-              Sort by: Newest <span aria-hidden="true">▾</span>
-            </button>
-            <button className="toolbar-filter" type="button">
-              <span aria-hidden="true">☰</span> Filter
-            </button>
-          </div>
-        </div>
-
-        <div className="products-layout">
-          <aside className="filters-panel" aria-label="Product filters">
-            <h3>Filters</h3>
-
-            <div className="filter-group">
-              <h4>Categories</h4>
-              {filterCategories.map((category) => (
-                <label className="check-row" key={category}>
-                  <input
-                    type="checkbox"
-                    checked={selectedCategories.includes(category)}
-                    onChange={() => onToggleCategory(category)}
-                  />
-                  <span>{category}</span>
-                </label>
-              ))}
-            </div>
-
-            <div className="filter-group">
-              <h4>Price Range</h4>
-              <div className="range-track">
-                <span className="range-fill" />
-              </div>
-              <div className="range-labels">
-                <span>$0</span>
-                <span>$500</span>
-              </div>
-            </div>
-
-            <div className="filter-group">
-              <h4>Rating</h4>
-              {ratings.map((label) => (
-                <div className="rating-filter" key={label}>
-                  <ProductRating />
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-          </aside>
-
-          <div className="products-grid-panel">
-            {isLoading ? (
-              <Loader message="Loading products" detail="Please wait while we fetch your items." />
-            ) : products.length > 0 ? (
-              products.map((product) => (
-                <ProductCard
-                  key={product.name}
-                  {...product}
-                  onAddToCart={() => onAddToCart(product)}
-                  onAddToWishlist={() => onAddToWishlist(product)}
-                  isWishlisted={wishlistItems.some((item) => item.slug === product.slug)}
-                />
-              ))
-            ) : (
-              <div className="empty-results">No products found.</div>
-            )}
-          </div>
-        </div>
-      </section>
-    </>
-  )
-}
-
-function App() {
-  const [searchTerm, setSearchTerm] = useState('')
-  const [cartItems, setCartItems] = useState([])
-  const [wishlistItems, setWishlistItems] = useState([])
-  const [selectedCategories, setSelectedCategories] = useState([])
-  const [products, setProducts] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState('')
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const loadProducts = () => {
-    setIsLoading(true)
-    setErrorMessage('')
+    setIsLoading(true);
+    setErrorMessage('');
 
     fetchProducts()
       .then((data) => {
-        setProducts(data)
+        setProducts(data);
       })
       .catch((error) => {
-        setErrorMessage(error?.message || 'Unable to load products. Please try again.')
+        setErrorMessage(error?.message || 'Unable to fetch products from DummyJSON API. Please check connection.');
       })
       .finally(() => {
-        setIsLoading(false)
-      })
-  }
+        setIsLoading(false);
+      });
+  };
 
   useEffect(() => {
-    loadProducts()
-  }, [])
-
-  const filteredProducts = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase()
-    return products.filter((product) => {
-      const matchesSearch =
-        !query ||
-        product.name.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query)
-      const matchesCategory =
-        selectedCategories.length === 0 ||
-        selectedCategories.includes(product.category)
-      return matchesSearch && matchesCategory
-    })
-  }, [products, searchTerm, selectedCategories])
+    loadProducts();
+  }, []);
 
   const handleSearchChange = (value) => {
-    setSearchTerm(value)
-  }
-
-  const retryFetchProducts = () => {
-    loadProducts()
-  }
+    setSearchTerm(value);
+  };
 
   const handleToggleCategory = (category) => {
-    setSelectedCategories((current) =>
-      current.includes(category)
-        ? current.filter((item) => item !== category)
-        : [...current, category],
-    )
-  }
+    navigate(`/products?category=${encodeURIComponent(category)}`);
+  };
 
-  const handleAddToCart = (product) => {
+  const handleAddToCart = (product, quantity = 1) => {
     setCartItems((current) => {
-      const existing = current.find((item) => item.name === product.name)
-      if (existing) {
-        return current.map((item) =>
-          item.name === product.name
-            ? { ...item, quantity: item.quantity + 1 }
-            : item,
-        )
+      const productId = product.id || product.slug;
+      const existingIndex = current.findIndex((item) => (item.id || item.slug) === productId);
+
+      if (existingIndex > -1) {
+        const updated = [...current];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + quantity,
+        };
+        return updated;
       }
-      return [...current, { ...product, quantity: 1 }]
-    })
-  }
+      return [...current, { ...product, quantity }];
+    });
+  };
 
   const handleAddToWishlist = (product) => {
     setWishlistItems((current) => {
-      if (current.some((item) => item.slug === product.slug)) {
-        return current.filter((item) => item.slug !== product.slug)
+      const productId = product.id || product.slug;
+      const exists = current.some((item) => (item.id || item.slug) === productId);
+      if (exists) {
+        return current.filter((item) => (item.id || item.slug) !== productId);
       }
-      return [...current, product]
-    })
-  }
+      return [...current, product];
+    });
+  };
 
-  const handleRemoveFromWishlist = (slug) => {
-    setWishlistItems((current) => current.filter((item) => item.slug !== slug))
-  }
+  const handleRemoveFromWishlist = (id) => {
+    setWishlistItems((current) => current.filter((item) => (item.id || item.slug) !== id));
+  };
 
-  const handleMoveWishlistToCart = (items) => {
-    setCartItems((current) => {
-      const nextCart = [...current]
+  const handleMoveToCart = (product) => {
+    handleAddToCart(product, 1);
+    handleRemoveFromWishlist(product.id || product.slug);
+  };
 
-      items.forEach((item) => {
-        const existing = nextCart.find((cartItem) => cartItem.slug === item.slug)
-        if (existing) {
-          existing.quantity += 1
-        } else {
-          nextCart.push({ ...item, quantity: 1 })
-        }
-      })
+  const handleMoveAllWishlistToCart = () => {
+    wishlistItems.forEach((item) => {
+      handleAddToCart(item, 1);
+    });
+    setWishlistItems([]);
+  };
 
-      return nextCart
-    })
-    setWishlistItems([])
-  }
+  const handleRemoveFromCart = (id) => {
+    setCartItems((current) => current.filter((item) => (item.id || item.slug) !== id));
+  };
 
-  const handleRemoveFromCart = (name) => {
-    setCartItems((current) => current.filter((item) => item.name !== name))
-  }
-
-  const handleUpdateQuantity = (name, delta) => {
+  const handleUpdateCartQuantity = (id, delta) => {
     setCartItems((current) =>
       current
-        .map((item) =>
-          item.name === name
-            ? { ...item, quantity: Math.max(1, item.quantity + delta) }
-            : item,
-        )
-        .filter((item) => item.quantity > 0),
-    )
-  }
+        .map((item) => {
+          if ((item.id || item.slug) === id) {
+            const nextQty = item.quantity + delta;
+            return nextQty > 0 ? { ...item, quantity: nextQty } : null;
+          }
+          return item;
+        })
+        .filter(Boolean)
+    );
+  };
 
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0)
+  const handleClearCart = () => {
+    setCartItems([]);
+  };
+
+  const handleClearWishlist = () => {
+    setWishlistItems([]);
+  };
+
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <>
@@ -336,21 +132,21 @@ function App() {
         cartCount={cartCount}
         wishlistCount={wishlistItems.length}
       />
-      <main className="page-shell">
+
+      <main className="main-content-area">
         <Routes>
           <Route
             path="/"
             element={
               <Home
-                products={filteredProducts}
+                products={products}
                 onAddToCart={handleAddToCart}
                 onAddToWishlist={handleAddToWishlist}
                 wishlistItems={wishlistItems}
-                selectedCategories={selectedCategories}
-                onToggleCategory={handleToggleCategory}
                 isLoading={isLoading}
                 errorMessage={errorMessage}
-                onRetry={retryFetchProducts}
+                onRetry={loadProducts}
+                onSelectCategory={handleToggleCategory}
               />
             }
           />
@@ -358,15 +154,14 @@ function App() {
             path="/products"
             element={
               <Products
-                products={filteredProducts}
+                products={products}
                 onAddToCart={handleAddToCart}
                 onAddToWishlist={handleAddToWishlist}
                 wishlistItems={wishlistItems}
-                selectedCategories={selectedCategories}
-                onToggleCategory={handleToggleCategory}
                 isLoading={isLoading}
                 errorMessage={errorMessage}
-                onRetry={retryFetchProducts}
+                onRetry={loadProducts}
+                searchTerm={debouncedSearchTerm}
               />
             }
           />
@@ -375,8 +170,11 @@ function App() {
             element={
               <ProductDetails
                 products={products}
+                onAddToCart={handleAddToCart}
                 onAddToWishlist={handleAddToWishlist}
-                isWishlisted={(slug) => wishlistItems.some((item) => item.slug === slug)}
+                isWishlisted={(prod) =>
+                  wishlistItems.some((item) => (item.id || item.slug) === (prod.id || prod.slug))
+                }
                 isLoading={isLoading}
               />
             }
@@ -387,7 +185,9 @@ function App() {
               <Wishlist
                 wishlistItems={wishlistItems}
                 onRemoveFromWishlist={handleRemoveFromWishlist}
-                onMoveAllToCart={handleMoveWishlistToCart}
+                onMoveToCart={handleMoveToCart}
+                onMoveAllToCart={handleMoveAllWishlistToCart}
+                onClearWishlist={handleClearWishlist}
               />
             }
           />
@@ -397,14 +197,50 @@ function App() {
               <ShoppingCart
                 cartItems={cartItems}
                 onRemoveFromCart={handleRemoveFromCart}
-                onUpdateQuantity={handleUpdateQuantity}
+                onUpdateQuantity={handleUpdateCartQuantity}
+                onClearCart={handleClearCart}
               />
             }
           />
         </Routes>
       </main>
-    </>
-  )
-}
 
-export default App
+      <footer className="site-footer">
+        <div className="footer-container">
+          <div className="footer-col">
+            <h3>ShopHub</h3>
+            <p>Your premier destination for high-quality electronics, fashion, home essentials & beauty products.</p>
+            <p className="footer-copy">© 2026 ShopHub Inc. Powered by DummyJSON API.</p>
+          </div>
+
+          <div className="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/products">All Products</a></li>
+              <li><a href="/cart">Cart</a></li>
+              <li><a href="/wishlist">Wishlist</a></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Categories</h4>
+            <ul>
+              <li><a href="/products?category=Electronics">Electronics</a></li>
+              <li><a href="/products?category=Clothing">Clothing</a></li>
+              <li><a href="/products?category=Shoes">Shoes</a></li>
+              <li><a href="/products?category=Accessories">Accessories</a></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>Customer Care</h4>
+            <p>Email: support@shophub.com</p>
+            <p>Toll Free: 1-800-SHOP-HUB</p>
+            <p>24/7 Live Chat Support</p>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}

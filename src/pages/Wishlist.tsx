@@ -1,64 +1,103 @@
-type WishlistProps = {
-  wishlistItems: {
-    category: string
-    name: string
-    slug: string
-    price: string
-    rating: string
-    image: string
-  }[]
-  onRemoveFromWishlist: (slug: string) => void
-  onMoveAllToCart: (items: { category: string; name: string; slug: string; price: string; rating: string; image: string }[]) => void
-}
+import { Link } from 'react-router-dom';
+import { Product } from '../types/product';
 
-export default function Wishlist({ wishlistItems, onRemoveFromWishlist, onMoveAllToCart }: WishlistProps) {
+type WishlistProps = {
+  wishlistItems: Product[];
+  onRemoveFromWishlist: (id: number | string) => void;
+  onMoveToCart: (product: Product) => void;
+  onMoveAllToCart: () => void;
+  onClearWishlist: () => void;
+};
+
+export default function Wishlist({
+  wishlistItems,
+  onRemoveFromWishlist,
+  onMoveToCart,
+  onMoveAllToCart,
+  onClearWishlist,
+}: WishlistProps) {
   if (wishlistItems.length === 0) {
-    return <div className="wishlist-empty">Your wishlist is empty.</div>
+    return (
+      <section className="wishlist-page page-shell">
+        <div className="empty-cart-card">
+          <div className="empty-cart-icon" aria-hidden="true">♥</div>
+          <h2>Your Wishlist is Empty</h2>
+          <p>Save items you love by clicking the heart icon on any product card!</p>
+          <Link className="empty-cart-button" to="/products">
+            Discover Great Products
+          </Link>
+        </div>
+      </section>
+    );
   }
 
   return (
-    <section className="wishlist-page">
+    <section className="wishlist-page page-shell">
       <div className="wishlist-header">
         <div>
-          <h2>My Wishlist</h2>
-          <p>{wishlistItems.length} items</p>
+          <h2>My Saved Wishlist</h2>
+          <p>{wishlistItems.length} item{wishlistItems.length !== 1 ? 's' : ''} saved</p>
         </div>
-        <button
-          type="button"
-          className="wishlist-action-btn"
-          onClick={() => onMoveAllToCart(wishlistItems)}
-        >
-          Move All to Cart
-        </button>
+        <div className="wishlist-actions-bar">
+          <button
+            type="button"
+            className="wishlist-action-btn primary"
+            onClick={onMoveAllToCart}
+          >
+            🛒 Move All to Cart
+          </button>
+          <button
+            type="button"
+            className="wishlist-action-btn secondary"
+            onClick={onClearWishlist}
+          >
+            Clear Wishlist
+          </button>
+        </div>
       </div>
 
       <div className="wishlist-grid">
         {wishlistItems.map((item) => (
-          <article key={item.slug} className="wishlist-card">
+          <article key={item.id} className="wishlist-card">
             <button
-              className="wishlist-card-heart"
+              className="wishlist-card-heart active"
               type="button"
               aria-label={`Remove ${item.name} from wishlist`}
-              onClick={() => onRemoveFromWishlist(item.slug)}
+              onClick={() => onRemoveFromWishlist(item.id)}
+              title="Remove from Wishlist"
             >
               ♥
             </button>
-            <img src={item.image} alt={item.name} />
+            <Link to={`/product/${item.slug}`} className="wishlist-card-img-wrap">
+              <img src={item.image} alt={item.name} />
+            </Link>
             <div className="wishlist-card-body">
-              <h3>{item.name}</h3>
-              <p>{item.price}</p>
-              <button
-                type="button"
-                className="wishlist-card-btn"
-                onClick={() => onRemoveFromWishlist(item.slug)}
-              >
-                Remove
-              </button>
+              <span className="wishlist-category">{item.category}</span>
+              <Link to={`/product/${item.slug}`}>
+                <h3>{item.name}</h3>
+              </Link>
+              <p className="wishlist-price">{item.price}</p>
+              
+              <div className="wishlist-card-buttons">
+                <button
+                  type="button"
+                  className="wishlist-card-btn primary"
+                  onClick={() => onMoveToCart(item)}
+                >
+                  Add to Cart
+                </button>
+                <button
+                  type="button"
+                  className="wishlist-card-btn outline"
+                  onClick={() => onRemoveFromWishlist(item.id)}
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           </article>
         ))}
       </div>
     </section>
-  )
+  );
 }
-

@@ -1,43 +1,33 @@
-import { useParams } from 'react-router-dom'
-import Loader from '../components/Loader/Loader'
-
-type Product = {
-  category: string
-  name: string
-  slug: string
-  price: string
-  rating: string
-  image: string
-}
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { Product } from '../types/product';
+import { fetchProductBySlug } from '../services/api';
+import Loader from '../components/Loader/Loader';
 
 type ProductDetailsProps = {
-  products: Product[]
-  onAddToWishlist?: (product: Product) => void
-  isWishlisted?: (slug: string | undefined) => boolean
-  isLoading?: boolean
-}
+  products: Product[];
+  onAddToCart: (product: Product, quantity: number) => void;
+  onAddToWishlist: (product: Product) => void;
+  isWishlisted: (product: Product) => boolean;
+  isLoading: boolean;
+};
 
-function StarRow() {
+function Stars({ rating }: { rating: number }) {
+  const fullStars = Math.floor(rating);
+  const hasHalf = rating % 1 >= 0.4;
+
   return (
     <div className="details-stars" aria-hidden="true">
-      <span>★</span>
-      <span>★</span>
-      <span>★</span>
-      <span>★</span>
-      <span>☆</span>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <span key={i} className={`star ${i < fullStars ? 'full' : i === fullStars && hasHalf ? 'half' : 'empty'}`}>
+          ★
+        </span>
+      ))}
     </div>
-  )
+  );
 }
 
-function FeatureItem({
-  title,
-  text,
-  icon,
-}: {
-  title: string
-  text: string
-  icon: string
-}) {
+function FeatureItem({ title, text, icon }: { title: string; text: string; icon: string }) {
   return (
     <div className="details-feature">
       <div className="details-feature-icon" aria-hidden="true">
@@ -48,64 +38,102 @@ function FeatureItem({
         <p>{text}</p>
       </div>
     </div>
-  )
+  );
 }
 
-export default function ProductDetails({ products, onAddToWishlist, isWishlisted, isLoading }: ProductDetailsProps) {
-  const { slug } = useParams()
-  const product = products.find((item) => item.slug === slug)
+export default function ProductDetails({
+  products,
+  onAddToCart,
+  onAddToWishlist,
+  isWishlisted,
+  isLoading,
+}: ProductDetailsProps) {
+  const { slug } = useParams<{ slug: string }>();
+  const [product, setProduct] = useState<Product | undefined>(undefined);
+  const [selectedImage, setSelectedImage] = useState<string>('');
+  const [quantity, setQuantity] = useState<number>(1);
+  const [fetchingProduct, setFetchingProduct] = useState<boolean>(true);
 
-  if (isLoading) {
-    return <Loader message="Loading product…" detail="Please wait while we load the product details." />
+  useEffect(() => {
+    if (!slug) return;
+    setFetchingProduct(true);
+
+    fetchProductBySlug(slug, products).then((res) => {
+      setProduct(res);
+      if (res && res.images && res.images.length > 0) {
+        setSelectedImage(res.images[0]);
+      } else if (res) {
+        setSelectedImage(res.image);
+      }
+      setFetchingProduct(false);
+    });
+  }, [slug, products]);
+
+  if (isLoading || fetchingProduct) {
+    return <Loader message="Loading Product Details..." detail="Fetching product specifications from DummyJSON API." />;
   }
 
   if (!product) {
-    return <div className="product-details-section">Product not found.</div>
+    return (
+      <div className="page-shell empty-results-box">
+        <div className="empty-icon">⚠️</div>
+        <h2>Product Not Found</h2>
+        <p>The product you are looking for does not exist or has been removed.</p>
+        <Link to="/products" className="status-button">
+          Back to Products Catalog
+        </Link>
+      </div>
+    );
   }
 
-  const thumbnails = [
-    { src: product.image, alt: product.name },
-  ]
+  const wishlisted = isWishlisted(product);
+  const gallery = product.images && product.images.length > 0 ? product.images : [product.image];
 
   return (
-    <section className="product-details-section" aria-labelledby="product-title">
-      <div className="product-details-breadcrumb">Home / Products / {product.name}</div>
+    <section className="product-details-section page-shell" aria-labelledby="product-title">
+      <div className="product-details-breadcrumb">
+        <Link to="/">Home</Link> / <Link to="/products">Products</Link> /{' '}
+        <span className="crumb-active">{product.name}</span>
+      </div>
 
       <div className="product-details-grid">
-        <div className="details-thumbs" aria-hidden="true">
-          {thumbnails.map((thumb, index) => (
+        <div className="details-thumbs" aria-label="Product image thumbnails">
+          {gallery.map((imgSrc, index) => (
             <button
               key={index}
-              className={`details-thumb ${index === 0 ? 'active' : ''}`}
+              className={`details-thumb ${selectedImage === imgSrc ? 'active' : ''}`}
               type="button"
+              onClick={() => setSelectedImage(imgSrc)}
             >
-              <img src={thumb.src} alt={thumb.alt} />
+              <img src={imgSrc} alt={`${product.name} thumbnail ${index + 1}`} />
             </button>
           ))}
         </div>
 
         <div className="details-gallery">
-          <img className="details-main-img" src={product.image} alt={product.name} />
+          <img className="details-main-img" src={selectedImage || product.image} alt={product.name} />
+          {product.discountPercentage && product.discountPercentage > 0 ? (
+            <span className="details-badge-discount">{product.discountPercentage}% OFF</span>
+          ) : null}
         </div>
 
         <div className="details-copy">
-          <h2 id="product-title">{product.name}</h2>
+          <span className="details-brand-tag">{product.brand || 'ShopHub Exclusive'}</span>
+          <h1 id="product-title">{product.name}</h1>
 
           <div className="details-rating-line">
-            <StarRow />
-            <span className="details-rating-value">4.5</span>
-            <span className="details-rating-count">(128 reviews)</span>
+            <Stars rating={product.numericRating} />
+            <span className="details-rating-value">{product.rating}</span>
+            <span className="details-rating-count">(Verified Customer Reviews)</span>
           </div>
 
           <div className="details-price-row">
             <span className="details-price">{product.price}</span>
-            <span className="details-compare">$89.99</span>
-            <span className="details-off">33% OFF</span>
+            {product.originalPrice && <span className="details-compare">{product.originalPrice}</span>}
+            <span className="stock-tag in-stock">✓ In Stock ({product.stock} units)</span>
           </div>
 
-          <p className="details-description">
-            High quality {product.name} with premium materials and excellent performance.
-          </p>
+          <p className="details-description">{product.description}</p>
 
           <div className="details-options">
             <div>
@@ -116,36 +144,50 @@ export default function ProductDetails({ products, onAddToWishlist, isWishlisted
             <div>
               <span className="details-label">Quantity:</span>
               <div className="quantity-control" aria-label="Quantity selector">
-                <button type="button">−</button>
-                <span>1</span>
-                <button type="button">+</button>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  disabled={quantity <= 1}
+                >
+                  −
+                </button>
+                <span>{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                  disabled={quantity >= product.stock}
+                >
+                  +
+                </button>
               </div>
             </div>
           </div>
 
           <div className="details-actions">
-            <button className="details-add-btn" type="button">
-              Add to Cart
+            <button
+              className="details-add-btn"
+              type="button"
+              onClick={() => onAddToCart(product, quantity)}
+            >
+              🛒 Add {quantity} to Cart (${(product.numericPrice * quantity).toFixed(2)})
             </button>
             <button
-              className="details-wishlist-btn"
+              className={`details-wishlist-btn ${wishlisted ? 'active' : ''}`}
               type="button"
-              onClick={() => product && onAddToWishlist?.(product)}
+              onClick={() => onAddToWishlist(product)}
             >
-              <span aria-hidden="true">
-                {isWishlisted?.(product?.slug) ? '♥' : '♡'}
-              </span>
-              {isWishlisted?.(product?.slug) ? 'Remove from Wishlist' : 'Add to Wishlist'}
+              <span aria-hidden="true">{wishlisted ? '♥' : '♡'}</span>
+              {wishlisted ? 'Saved in Wishlist' : 'Add to Wishlist'}
             </button>
           </div>
         </div>
       </div>
 
       <div className="details-benefits">
-        <FeatureItem title="Free Shipping" text="On orders over $50" icon="🚚" />
-        <FeatureItem title="30-Day Returns" text="Hassle free returns" icon="↻" />
-        <FeatureItem title="Secure Payment" text="100% protected" icon="🛡" />
+        <FeatureItem title="Free Global Shipping" text="On all orders over $50" icon="🚚" />
+        <FeatureItem title="30-Day Money Back" text="Hassle free returns & exchanges" icon="↻" />
+        <FeatureItem title="256-Bit SSL Protection" text="100% secure payment processing" icon="🛡️" />
       </div>
     </section>
-  )
+  );
 }
