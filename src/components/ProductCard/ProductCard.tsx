@@ -14,6 +14,8 @@ export type ProductCardProps = Partial<Product> & {
   onAddToCart?: () => void;
   onAddToWishlist?: () => void;
   isWishlisted?: boolean;
+  cartQuantity?: number;
+  onUpdateQuantity?: (delta: number) => void;
 };
 
 function Stars({ rating }: { rating: number }) {
@@ -48,6 +50,8 @@ export default function ProductCard({
   onAddToCart,
   onAddToWishlist,
   isWishlisted = false,
+  cartQuantity = 0,
+  onUpdateQuantity,
 }: ProductCardProps) {
   const numericRating = typeof rating === 'number' ? rating : parseFloat(rating) || 4.5;
 
@@ -93,16 +97,56 @@ export default function ProductCard({
         </div>
 
         <div className="product-actions">
-          <button
-            className="add-cart-btn"
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              onAddToCart?.();
-            }}
-          >
-            Add to Cart
-          </button>
+          {cartQuantity > 0 ? (
+            <div className="card-cart-controls">
+              <div className="card-quantity-control" onClick={(e) => e.preventDefault()}>
+                <button
+                  type="button"
+                  className="quantity-btn minus"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onUpdateQuantity?.(-1);
+                  }}
+                >
+                  −
+                </button>
+                <span className="quantity-display">{cartQuantity}</span>
+                <button
+                  type="button"
+                  className="quantity-btn plus"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onUpdateQuantity?.(1);
+                  }}
+                >
+                  +
+                </button>
+              </div>
+              <Link
+                to="/cart"
+                className="place-order-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+              >
+                Place Order
+              </Link>
+            </div>
+          ) : (
+            <button
+              className="add-cart-btn"
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onAddToCart?.();
+              }}
+            >
+              Add to Cart
+            </button>
+          )}
         </div>
       </div>
     </article>

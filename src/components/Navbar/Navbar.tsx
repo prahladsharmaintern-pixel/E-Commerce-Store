@@ -3,8 +3,9 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 
 function BagIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
-      <path d="M6 7a6 6 0 0 1 12 0v1h1.5A2.5 2.5 0 0 1 22 10.5v8A3.5 3.5 0 0 1 18.5 22h-13A3.5 3.5 0 0 1 2 18.5v-8A2.5 2.5 0 0 1 4.5 8H6V7Zm2 1h8V7a4 4 0 0 0-8 0v1Zm-3.5 2A.5.5 0 0 0 4 10.5v8A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-8a.5.5 0 0 0-.5-.5h-16Z" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" width="22" height="22" aria-hidden="true">
+      <rect x="4" y="9" width="16" height="12" rx="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 9V6a3 3 0 0 1 6 0v3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -136,6 +137,15 @@ export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlist
           </button>
         </form>
 
+        <button 
+          className="mobile-toggle" 
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle menu"
+          aria-expanded={mobileMenuOpen}
+        >
+          {mobileMenuOpen ? '✕' : '☰'}
+        </button>
+
         <nav className={`nav-links ${mobileMenuOpen ? 'open' : ''}`} aria-label="Primary">
           <NavLink to="/" onClick={() => setMobileMenuOpen(false)} end>
             Home
@@ -143,10 +153,10 @@ export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlist
           <NavLink to="/products" onClick={() => setMobileMenuOpen(false)}>
             Products
           </NavLink>
-          <NavLink to="/products?category=Electronics" onClick={() => setMobileMenuOpen(false)}>
+          <NavLink to="/categories" onClick={() => setMobileMenuOpen(false)}>
             Categories
           </NavLink>
-          <NavLink to="/products?sort=price-low" onClick={() => setMobileMenuOpen(false)}>
+          <NavLink to="/deals" onClick={() => setMobileMenuOpen(false)}>
             Deals
           </NavLink>
         </nav>

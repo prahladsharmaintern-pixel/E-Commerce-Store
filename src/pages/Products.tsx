@@ -9,6 +9,8 @@ type ProductsPageProps = {
   onAddToCart: (product: Product) => void;
   onAddToWishlist: (product: Product) => void;
   wishlistItems: Product[];
+  cartItems: any[];
+  onUpdateCartQuantity: (id: string | number, delta: number) => void;
   isLoading: boolean;
   errorMessage: string;
   onRetry: () => void;
@@ -29,6 +31,8 @@ export default function Products({
   onAddToCart,
   onAddToWishlist,
   wishlistItems,
+  cartItems,
+  onUpdateCartQuantity,
   isLoading,
   errorMessage,
   onRetry,
@@ -267,17 +271,24 @@ export default function Products({
           ) : sortedProducts.length > 0 ? (
             <>
               <div className="products-cards-grid">
-                {paginatedProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    {...product}
-                    onAddToCart={() => onAddToCart(product)}
-                    onAddToWishlist={() => onAddToWishlist(product)}
-                    isWishlisted={wishlistItems.some(
-                      (item) => item.id === product.id || item.slug === product.slug
-                    )}
-                  />
-                ))}
+                {paginatedProducts.map((product) => {
+                  const cartQuantity = cartItems.find(
+                    (item) => (item.id || item.slug) === (product.id || product.slug)
+                  )?.quantity || 0;
+                  return (
+                    <ProductCard
+                      key={product.id}
+                      {...product}
+                      onAddToCart={() => onAddToCart(product)}
+                      onAddToWishlist={() => onAddToWishlist(product)}
+                      isWishlisted={wishlistItems.some(
+                        (item) => item.id === product.id || item.slug === product.slug
+                      )}
+                      cartQuantity={cartQuantity}
+                      onUpdateQuantity={(delta) => onUpdateCartQuantity(product.id || product.slug, delta)}
+                    />
+                  );
+                })}
               </div>
 
               {visibleCount < sortedProducts.length && (

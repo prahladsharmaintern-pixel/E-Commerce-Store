@@ -6,6 +6,8 @@ import Products from './pages/Products';
 import ShoppingCart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
 import Home from './pages/Home';
+import Categories from './pages/Categories';
+import Deals from './pages/Deals';
 import { fetchProducts } from './services/api';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useDebounce } from './hooks/useDebounce';
@@ -143,6 +145,8 @@ export default function App() {
                 onAddToCart={handleAddToCart}
                 onAddToWishlist={handleAddToWishlist}
                 wishlistItems={wishlistItems}
+                cartItems={cartItems}
+                onUpdateCartQuantity={handleUpdateCartQuantity}
                 isLoading={isLoading}
                 errorMessage={errorMessage}
                 onRetry={loadProducts}
@@ -158,6 +162,8 @@ export default function App() {
                 onAddToCart={handleAddToCart}
                 onAddToWishlist={handleAddToWishlist}
                 wishlistItems={wishlistItems}
+                cartItems={cartItems}
+                onUpdateCartQuantity={handleUpdateCartQuantity}
                 isLoading={isLoading}
                 errorMessage={errorMessage}
                 onRetry={loadProducts}
@@ -202,6 +208,8 @@ export default function App() {
               />
             }
           />
+          <Route path="/deals" element={<Deals />} />
+          <Route path="/categories" element={<Categories onSelectCategory={handleToggleCategory} />} />
         </Routes>
       </main>
 
