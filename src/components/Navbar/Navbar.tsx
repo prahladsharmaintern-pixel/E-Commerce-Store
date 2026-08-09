@@ -281,15 +281,6 @@ export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlist
               </div>
             )}
           </div>
-
-          <button
-            className="mobile-toggle"
-            type="button"
-            aria-label="Toggle navigation menu"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? '✕' : '☰'}
-          </button>
         </div>
       </div>
     </header>
