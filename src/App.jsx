@@ -1,4 +1,4 @@
-import { Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar/Navbar';
 import ProductDetails from './pages/ProductDetails';
@@ -45,6 +45,11 @@ export default function App() {
   useEffect(() => {
     loadProducts();
   }, []);
+
+  const location = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   const handleSearchChange = (value) => {
     setSearchTerm(value);

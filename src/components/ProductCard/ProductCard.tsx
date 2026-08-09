@@ -126,7 +126,7 @@ export default function ProductCard({
               </div>
               <Link
                 to="/cart"
-                className="place-order-btn"
+                className="card-place-order-btn"
                 onClick={(e) => {
                   e.stopPropagation();
                 }}
