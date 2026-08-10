@@ -3033,6 +3033,36 @@ body.dark-mode .search-category-select {
   }
 }
 
+@media (max-width: 720px) {
+  .section-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .section-title-row h2 {
+    font-size: 1.55rem;
+  }
+
+  .home-products-grid {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .products-section {
+    margin-top: 8px;
+  }
+
+  .section-title-row p {
+    font-size: 0.95rem;
+  }
+}
+
 /* Site Footer */
 .site-footer {
   margin-top: 80px;
@@ -4334,5 +4364,4 @@ body.dark-mode .search-category-select {
     font-size: 0.9rem;
   }
 }
-
 
