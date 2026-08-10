@@ -138,6 +138,7 @@ export default function App() {
         onSearchChange={handleSearchChange}
         cartCount={cartCount}
         wishlistCount={wishlistItems.length}
+        products={products}
       />
 
       <main className="main-content-area">

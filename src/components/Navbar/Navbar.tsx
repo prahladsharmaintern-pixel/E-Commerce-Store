@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Product } from '../../types/product';
 
 function BagIcon() {
   return (
@@ -39,23 +40,29 @@ type NavbarProps = {
   onSearchChange: (value: string) => void;
   cartCount: number;
   wishlistCount: number;
+  products?: Product[];
 };
 
-export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlistCount }: NavbarProps) {
+export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlistCount, products = [] }: NavbarProps) {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchFormRef = useRef<HTMLFormElement>(null);
 
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setAccountDropdownOpen(false);
+      }
+      if (searchFormRef.current && !searchFormRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -76,6 +83,7 @@ export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlist
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setShowSuggestions(false);
     let url = '/products';
     const params = new URLSearchParams();
     if (searchTerm.trim()) params.set('search', searchTerm.trim());
@@ -91,6 +99,34 @@ export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlist
     navigate(url);
   };
 
+  const query = searchTerm.trim().toLowerCase();
+  
+  const categoriesList = ['Electronics', 'Clothing', 'Shoes', 'Accessories', 'Home & Living', 'Beauty'];
+  const matchingCategories = query
+    ? categoriesList.filter(cat => cat.toLowerCase().includes(query))
+    : [];
+
+  const matchingProducts = query && products
+    ? products.filter(prod =>
+        prod.title.toLowerCase().includes(query) ||
+        prod.name.toLowerCase().includes(query) ||
+        (prod.brand && prod.brand.toLowerCase().includes(query))
+      ).slice(0, 5)
+    : [];
+
+  const handleCategorySuggestionClick = (cat: string) => {
+    onSearchChange('');
+    setSelectedCategory(cat);
+    setShowSuggestions(false);
+    navigate(`/products?category=${encodeURIComponent(cat)}`);
+  };
+
+  const handleProductSuggestionClick = (slug: string) => {
+    onSearchChange('');
+    setShowSuggestions(false);
+    navigate(`/product/${slug}`);
+  };
+
   return (
     <header className="site-header">
       <div className="site-nav">
@@ -103,22 +139,13 @@ export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlist
           </span>
         </Link>
 
-        <form className="nav-search-bar" onSubmit={handleSearchSubmit} role="search">
-          <select
-            className="search-category-select"
-            value={selectedCategory}
-            onChange={(e) => handleCategorySelect(e.target.value)}
-            aria-label="Filter category"
-          >
-            <option value="">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Clothing">Clothing</option>
-            <option value="Shoes">Shoes</option>
-            <option value="Accessories">Accessories</option>
-            <option value="Home & Living">Home & Living</option>
-            <option value="Beauty">Beauty</option>
-          </select>
-
+        <form 
+          className="nav-search-bar" 
+          ref={searchFormRef} 
+          onSubmit={handleSearchSubmit} 
+          role="search"
+          style={{ position: 'relative' }}
+        >
           <input
             type="search"
             className="search-input-field"
@@ -126,15 +153,69 @@ export default function Navbar({ searchTerm, onSearchChange, cartCount, wishlist
             value={searchTerm}
             onChange={(event) => {
               onSearchChange(event.target.value);
+              setShowSuggestions(true);
               if (window.location.pathname !== '/products' && event.target.value.trim().length > 0) {
                 navigate('/products');
               }
             }}
+            onFocus={() => setShowSuggestions(true)}
           />
 
           <button type="submit" className="search-circle-btn" aria-label="Submit search">
             <SearchIcon />
           </button>
+
+          {/* Autocomplete Suggestions Dropdown */}
+          {showSuggestions && query.length >= 1 && (
+            <div className="search-suggestions-dropdown">
+              {matchingCategories.length === 0 && matchingProducts.length === 0 ? (
+                <div className="suggestion-no-results">
+                  No matching suggestions found for "{searchTerm}"
+                </div>
+              ) : (
+                <>
+                  {matchingCategories.length > 0 && (
+                    <div className="suggestions-section">
+                      <div className="suggestions-section-title">Categories</div>
+                      {matchingCategories.map((cat) => (
+                        <div
+                          key={cat}
+                          className="suggestion-item-category"
+                          onClick={() => handleCategorySuggestionClick(cat)}
+                        >
+                          📁 In Category: <strong>{cat}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {matchingProducts.length > 0 && (
+                    <div className="suggestions-section">
+                      <div className="suggestions-section-title">Products</div>
+                      {matchingProducts.map((prod) => (
+                        <div
+                          key={prod.id}
+                          className="suggestion-item-product"
+                          onClick={() => handleProductSuggestionClick(prod.slug)}
+                        >
+                          <img
+                            src={prod.image}
+                            alt={prod.title}
+                            className="suggestion-prod-img"
+                          />
+                          <div className="suggestion-prod-details">
+                            <span className="suggestion-prod-name">{prod.title}</span>
+                            <span className="suggestion-prod-category">{prod.category}</span>
+                          </div>
+                          <span className="suggestion-prod-price">{prod.price}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </form>
 
         <button 
