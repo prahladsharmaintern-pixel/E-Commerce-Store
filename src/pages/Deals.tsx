@@ -122,6 +122,15 @@ function TruckIcon() {
   );
 }
 
+function FlameIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14l-1.121 2.121z" />
+    </svg>
+  );
+}
+
 export default function Deals() {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState({ hours: 2, minutes: 14, seconds: 36 });
@@ -208,7 +217,11 @@ export default function Deals() {
             </div>
             <div className="proof-divider" />
             <div className="trust-info">
-              <span className="trust-icon">🛡️</span>
+              <span className="trust-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20" style={{ color: '#ef4444' }}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </span>
               <div className="trust-text">
                 <strong>Trusted by</strong>
                 <span>Thousands</span>
@@ -218,7 +231,41 @@ export default function Deals() {
         </div>
         
         <div className="deals-hero-image-stage">
-          <img src={dealsHeroImg} alt="ShopHub Deals Hero Stage" />
+          <div className="stage-image-wrapper">
+            <img src={dealsHeroImg} alt="ShopHub Deals Hero Stage" />
+          </div>
+
+          <div className="floating-popup popup-mega-discount">
+            <span className="popup-icon purple-bg"><DiscountTagIcon /></span>
+            <div className="popup-content">
+              <strong>Mega Discount</strong>
+              <span>Up to <span className="highlight-text-purple">50% OFF</span> on selected items</span>
+            </div>
+          </div>
+
+          <div className="floating-popup popup-hot-deal">
+            <span className="popup-icon orange-bg"><FlameIcon /></span>
+            <div className="popup-content">
+              <strong>Hot Deal</strong>
+              <span>Limited stock <span className="highlight-text-orange">Don't miss out!</span></span>
+            </div>
+          </div>
+
+          <div className="floating-popup popup-secure-checkout">
+            <span className="popup-icon blue-bg"><ShieldCheckIcon /></span>
+            <div className="popup-content">
+              <strong>Secure Checkout</strong>
+              <span>100% safe & secure payments</span>
+            </div>
+          </div>
+
+          <div className="floating-popup popup-fast-delivery">
+            <span className="popup-icon truck-bg"><TruckIcon /></span>
+            <div className="popup-content">
+              <strong>Fast Delivery</strong>
+              <span>Quick delivery <span className="highlight-text-blue">at your doorstep</span></span>
+            </div>
+          </div>
         </div>
       </div>
 
